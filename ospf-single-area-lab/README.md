@@ -19,7 +19,7 @@ OSPF (Area 0) · Router IDs · Passive interfaces · OSPF MD5 authentication · 
 
 ## Topology
 
-![Topology](topology.png)
+![Topology](screenshots/topology.png)
 
 ```
                   [ISP + 8.8.8.8]
@@ -37,8 +37,8 @@ Full addressing plan: [docs/addressing-plan.md](docs/addressing-plan.md)
 
 ## Tools
 
-- Cisco Packet Tracer (record your version here, e.g. 8.2.x)
-- Open `ospf-lab.pkt` in Packet Tracer. Screenshots in `screenshots/` need no software.
+- Cisco Packet Tracer v9.0.1
+- Open `OSPF-Single-area-Multisite-company.pkt` in Packet Tracer. Screenshots in `screenshots/` need no software.
 
 ## What I configured
 
@@ -54,36 +54,27 @@ Device configs: [configs/](configs/) (keys replaced with `<OSPF_KEY>`)
 
 ## Test plan and results
 
-Details in [docs/test-plan.md](docs/test-plan.md). Fill the last column after running each test.
+Details in [docs/test-plan.md](docs/test-plan.md).
 
 | # | Test | Command | Expected | Result |
 |---|---|---|---|---|
-| 1 | OSPF neighbors up | `show ip ospf neighbor` on R1 | R2 and R3 in FULL | |
-| 2 | Routes learned | `show ip route ospf` on R2 | O routes for HQ and Branch B LANs, O*E2 default | |
-| 3 | Authentication enabled | `show ip ospf interface Gi0/1` | Message digest authentication | |
-| 4 | Passive LAN interfaces | `show ip protocols` | LAN interfaces listed as passive | |
-| 5 | Branch A to HQ server | ping 192.168.10.10 from Branch A PC | Success | |
-| 6 | Branch A to Branch B | ping Branch B PC | Success | |
-| 7 | Internet | ping 8.8.8.8 | Success | |
-| 8 | NAT | `show ip nat translations` on R1 | Private IPs mapped to 203.0.113.2 | |
+| 1 | OSPF neighbors up | `show ip ospf neighbor` on R1 | R2 and R3 in FULL | :white_check_mark: |
+| 2 | Routes learned | `show ip route ospf` on R2 | O routes for HQ and Branch B LANs, O*E2 default | :white_check_mark: |
+| 3 | Authentication enabled | `show ip ospf interface Gi0/1` | Message digest authentication | :white_check_mark: |
+| 4 | Passive LAN interfaces | `show ip protocols` | LAN interfaces listed as passive | :white_check_mark: |
+| 5 | Branch A to HQ server | ping 192.168.10.11 from Branch A PC | Success | :white_check_mark: |
+| 6 | Branch A to Branch B | ping Branch B PC | Success | :white_check_mark: |
+| 7 | Internet | ping 8.8.8.8 | Success | :white_check_mark: |
+| 8 | NAT | `show ip nat translations` on R1 | Private IPs mapped to 203.0.113.2 | :white_check_mark: |
 
 ### Failover test
 
-1. From a Branch B PC: `tracert 192.168.10.10` (expect path directly to R1)
+1. From a Branch B PC: `tracert 192.168.10.11` (expect path directly to R1)
 2. Shut the R1-R3 link: `shutdown` on R3 Gi0/1
 3. `tracert` again (expect R3, R2, R1)
 4. `no shutdown` and confirm the original path returns
 
-Screenshots: `screenshots/04-failover-before.png`, `screenshots/05-failover-after.png`
-
-## Troubleshooting log
-
-Add two or three real problems you hit. Template:
-
-| Problem | How I found it | Fix |
-|---|---|---|
-| e.g. OSPF neighbor stuck in INIT | `show ip ospf neighbor`, `debug ip ospf adj` | Key mismatch on one side |
-| | | |
+Screenshots: `screenshots/before-failover.png`, `screenshots/after-failover.png`
 
 ## Possible extensions
 
@@ -91,17 +82,3 @@ Add two or three real problems you hit. Template:
 - Wrong-key authentication test
 - DR/BDR election on a shared switch segment
 - Rebuild in GNS3 with real IOS images and add MPLS/VPN
-
-## Repo layout
-
-```
-ospf-single-area-lab/
-├── README.md
-├── ospf-lab.pkt          (add after saving from Packet Tracer)
-├── topology.png          (add a screenshot of the topology)
-├── docs/
-│   ├── addressing-plan.md
-│   └── test-plan.md
-├── configs/              (R1, R2, R3, ISP)
-└── screenshots/
-```
